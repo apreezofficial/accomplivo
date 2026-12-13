@@ -101,7 +101,7 @@ struct ProfileView: View {
                     LabeledContent("Completed today", value: String(habits.filter(\.completedToday).count))
                     LabeledContent("Goals achieved", value: String(goals.filter(\.achieved).count))
                 }
-                Section("About") { Text("accomplivo.").font(.title.bold()); Text("Small steps. Meaningful progress.") }
+                Section("About") { Text("accomplivo.").font(.title.bold()); Text("Small steps. Meaningful progress.").foregroundStyle(.secondary); Text("Built by ap").font(.footnote.weight(.semibold)).foregroundStyle(.secondary) }
             }.navigationTitle("Profile")
         }
     }

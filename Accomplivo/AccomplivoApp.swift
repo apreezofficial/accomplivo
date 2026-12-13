@@ -8,6 +8,11 @@ import GoogleSignIn
     init(title: String) { self.title = title }
     var completedToday: Bool { completedDay.map { Calendar.current.isDateInToday($0) } ?? false }
 }
+struct GoalNote: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var text: String
+    var date: Date = .now
+}
 @Model final class Goal {
     var title: String
     var achieved: Bool = false
@@ -15,6 +20,8 @@ import GoogleSignIn
     var why: String = ""
     var deadline: Date?
     var themeIndex: Int = 0
+    @Attribute(.externalStorage) var imageData: Data?
+    var notes: [GoalNote] = []
     init(title: String) { self.title = title }
 }
 @main struct AccomplivoApp: App {
