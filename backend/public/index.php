@@ -21,9 +21,9 @@ try {
   if (!is_string($token) || strlen($token)>8192 || !$aud) respond(400,['error'=>'Invalid authentication configuration or token']);
   // Google API client validates signature, issuer, audience and expiry.
   require dirname(__DIR__).'/vendor/autoload.php';
-  $client=new Google\\Client(['client_id'=>$aud]);
+  $client=new Google\Client(['client_id'=>$aud]);
   $claims=$client->verifyIdToken($token);
-  if (!$claims || empty($claims['sub']) || empty($claims['email_verified']) || empty($claims['email'])) respond(401,['error'=>'Invalid Google identity']);
+  if (!$claims || !in_array($claims['iss']??'', ['accounts.google.com','https://accounts.google.com'],true) || empty($claims['sub']) || !in_array($claims['email_verified']??false,[true,'true'],true) || empty($claims['email'])) respond(401,['error'=>'Invalid Google identity']);
   $db->prepare('INSERT INTO users(google_sub,email,name) VALUES(?,?,?) ON DUPLICATE KEY UPDATE name=IF(google_sub=VALUES(google_sub),VALUES(name),name)')->execute([$claims['sub'],$claims['email'],substr($claims['name']??'Google user',0,100)]);
   $q=$db->prepare('SELECT id FROM users WHERE google_sub=?'); $q->execute([$claims['sub']]); $id=$q->fetchColumn();
   if (!$id) respond(409,['error'=>'Account conflict']);
