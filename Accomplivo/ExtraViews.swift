@@ -93,6 +93,8 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             Form {
+                AccountView()
+                ReminderSettings()
                 Section("Your profile") { TextField("Your name", text: $name) }
                 Section("Your progress") {
                     LabeledContent("Habits", value: String(habits.count))
