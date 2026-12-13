@@ -1,0 +1,15 @@
+name: Accomplivo
+options:
+  deploymentTarget:
+    iOS: '26.0'
+targets:
+  Accomplivo:
+    type: application
+    platform: iOS
+    sources: [Accomplivo]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.accomplivo.app
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: '5.0'
+        INFOPLIST_KEY_CFBundleDisplayName: Accomplivo
