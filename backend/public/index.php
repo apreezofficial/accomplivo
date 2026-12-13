@@ -15,22 +15,21 @@ try {
   $body = json_decode($raw,true);
   if (!is_array($body)) respond(400,['error'=>'Invalid JSON']);
  }
- if ($method==='POST' && in_array($path,['/register','/login'],true)) {
-  $email = strtolower(trim((string)($body['email']??'')));
-  $password = (string)($body['password']??'');
-  if (!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>254 || strlen($password)>72) respond(422,['error'=>'Invalid credentials']);
-  if ($path==='/register') {
-   $name=trim((string)($body['name']??''));
-   if (strlen($password)<12 || !$name || strlen($name)>100) respond(422,['error'=>'Name and password of at least 12 characters required']);
-   try {
-    $db->prepare('INSERT INTO users(email,name,password_hash) VALUES(?,?,?)')->execute([$email,$name,password_hash($password,PASSWORD_DEFAULT)]);
-   } catch (PDOException $e) { if ($e->getCode()==='23000') respond(409,['error'=>'Account unavailable']); throw $e; }
-  }
-  $q=$db->prepare('SELECT id,password_hash FROM users WHERE email=?'); $q->execute([$email]); $user=$q->fetch(PDO::FETCH_ASSOC);
-  if (!$user || !password_verify($password,$user['password_hash'])) respond(401,['error'=>'Invalid credentials']);
-  $token=bin2hex(random_bytes(32));
-  $db->prepare('INSERT INTO sessions VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY))')->execute([hash('sha256',$token),$user['id']]);
-  respond(200,['token'=>$token]);
+ if ($method==='POST' && $path==='/auth/google') {
+  $token=$body['id_token']??null;
+  $aud=getenv('GOOGLE_WEB_CLIENT_ID');
+  if (!is_string($token) || strlen($token)>8192 || !$aud) respond(400,['error'=>'Invalid authentication configuration or token']);
+  // Google API client validates signature, issuer, audience and expiry.
+  require dirname(__DIR__).'/vendor/autoload.php';
+  $client=new Google\\Client(['client_id'=>$aud]);
+  $claims=$client->verifyIdToken($token);
+  if (!$claims || empty($claims['sub']) || empty($claims['email_verified']) || empty($claims['email'])) respond(401,['error'=>'Invalid Google identity']);
+  $db->prepare('INSERT INTO users(google_sub,email,name) VALUES(?,?,?) ON DUPLICATE KEY UPDATE name=IF(google_sub=VALUES(google_sub),VALUES(name),name)')->execute([$claims['sub'],$claims['email'],substr($claims['name']??'Google user',0,100)]);
+  $q=$db->prepare('SELECT id FROM users WHERE google_sub=?'); $q->execute([$claims['sub']]); $id=$q->fetchColumn();
+  if (!$id) respond(409,['error'=>'Account conflict']);
+  $session=bin2hex(random_bytes(32));
+  $db->prepare('INSERT INTO sessions VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY))')->execute([hash('sha256',$session),$id]);
+  respond(200,['token'=>$session]);
  }
  $auth=$_SERVER['HTTP_AUTHORIZATION']??'';
  if (!preg_match('/^Bearer ([a-f0-9]{64})$/D',$auth,$m)) respond(401,['error'=>'Unauthorized']);
