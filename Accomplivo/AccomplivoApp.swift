@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import GoogleSignIn
 
 @Model final class Habit {
     var title: String
@@ -13,8 +14,9 @@ import SwiftData
     init(title: String) { self.title = title }
 }
 @main struct AccomplivoApp: App {
+    @UIApplicationDelegateAdaptor(PushDelegate.self) var pushDelegate
     var body: some Scene {
-        WindowGroup { RootView().preferredColorScheme(.dark) }
+        WindowGroup { RootView().preferredColorScheme(.dark).onOpenURL { url in _ = GIDSignIn.sharedInstance.handle(url) } }
             .modelContainer(for: [Habit.self, Goal.self, VisionItem.self, Partner.self])
     }
 }
