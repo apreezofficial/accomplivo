@@ -95,13 +95,13 @@ struct ProfileView: View {
             Form {
                 AccountView()
                 ReminderSettings()
-                Section("Your profile") { TextField("Your name", text: $name) }
-                Section("Your progress") {
+                Section { DisclosureGroup("Your profile") { TextField("Your name", text: $name) } }
+                Section { DisclosureGroup("Your progress") {
                     LabeledContent("Habits", value: String(habits.count))
                     LabeledContent("Completed today", value: String(habits.filter(\.completedToday).count))
                     LabeledContent("Goals achieved", value: String(goals.filter(\.achieved).count))
-                }
-                Section("About") { Text("accomplivo.").font(.title.bold()); Text("Small steps. Meaningful progress.").foregroundStyle(.secondary); Link("Built by ap", destination: URL(string: "https://apcodesphere.xyz")!).font(.footnote.weight(.semibold)) }
+                } }
+                Section { DisclosureGroup("About") { Text("accomplivo.").font(.title.bold()); Text("Small steps. Meaningful progress.").foregroundStyle(.secondary); Link("Built by ap", destination: URL(string: "https://apcodesphere.xyz")!).font(.footnote.weight(.semibold)) } }
             }.navigationTitle("Profile")
         }
     }

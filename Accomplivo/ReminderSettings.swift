@@ -9,7 +9,7 @@ struct ReminderSettings: View {
     @State private var status = ""
     @State private var busy = false
     var body: some View {
-        Section("Notifications") {
+        Section { DisclosureGroup("Notifications") {
             Toggle("Daily reminder", isOn: $enabled)
             DatePicker("Time", selection: Binding(get: {
                 Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now
@@ -33,7 +33,7 @@ struct ReminderSettings: View {
                 } catch { status = "Notification permission failed." }
             } }
             if !status.isEmpty { Text(status).font(.footnote) }
-        }
+        } }
     }
 }
 final class PushDelegate: NSObject, UIApplicationDelegate {

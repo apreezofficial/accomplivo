@@ -43,7 +43,7 @@ struct AccountView: View {
     @State private var status = ""
     struct Token: Decodable { let token: String }
     var body: some View {
-        Section("Account") {
+        Section { DisclosureGroup("Account") {
             if signedIn {
                 Button("Sign out", role: .destructive) { Task {
                     busy = true; defer { busy = false }
@@ -57,7 +57,7 @@ struct AccountView: View {
                 Button("Continue with Google") { Task { await signIn() } }.disabled(busy)
             }
             if !status.isEmpty { Text(status).font(.footnote) }
-        }
+        } }
     }
     @MainActor private func signIn() async {
         busy = true; defer { busy = false }
