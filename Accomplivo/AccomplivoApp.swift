@@ -15,7 +15,7 @@ import SwiftData
 @main struct AccomplivoApp: App {
     var body: some Scene {
         WindowGroup { RootView() }
-            .modelContainer(for: [Habit.self, Goal.self])
+            .modelContainer(for: [Habit.self, Goal.self, VisionItem.self, Partner.self])
     }
 }
 struct RootView: View {
@@ -23,9 +23,9 @@ struct RootView: View {
         TabView {
             Tab("Today", systemImage: "sun.max") { TodayView() }
             Tab("Goals", systemImage: "target") { GoalsView() }
-            Tab("Vision", systemImage: "photo.on.rectangle") { Placeholder(title: "Vision", icon: "photo.on.rectangle", detail: "Your future, in focus.") }
-            Tab("Together", systemImage: "person.2") { Placeholder(title: "Together", icon: "person.2", detail: "Build better habits with friends. Coming soon.") }
-            Tab("Profile", systemImage: "person.crop.circle") { Placeholder(title: "Profile", icon: "person.crop.circle", detail: "Your personal growth journey.") }
+            Tab("Vision", systemImage: "photo.on.rectangle") { VisionView() }
+            Tab("Together", systemImage: "person.2") { TogetherView() }
+            Tab("Profile", systemImage: "person.crop.circle") { ProfileView() }
         }.tint(Color(red: 0.20, green: 0.40, blue: 0.30))
     }
 }
