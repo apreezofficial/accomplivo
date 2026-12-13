@@ -2,11 +2,27 @@ name: Accomplivo
 options:
   deploymentTarget:
     iOS: '26.0'
+packages:
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 8.0.0
 targets:
   Accomplivo:
     type: application
     platform: iOS
     sources: [Accomplivo]
+    dependencies:
+      - package: GoogleSignIn
+        product: GoogleSignIn
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: ['$(GOOGLE_REVERSED_CLIENT_ID)']
+        GIDClientID: $(GOOGLE_IOS_CLIENT_ID)
+        GIDServerClientID: $(GOOGLE_WEB_CLIENT_ID)
+        AccomplivoAPIURL: $(ACCOMPLIVO_API_URL)
+        UILaunchScreen: {}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.accomplivo.app
