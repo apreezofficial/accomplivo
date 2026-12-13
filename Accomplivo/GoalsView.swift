@@ -166,7 +166,7 @@ struct NewGoalFlow: View {
                 if hasDeadline { DatePicker("Target date", selection: $deadline, in: Date.now..., displayedComponents: .date) }
             }
             Spacer()
-        }.padding().onAppear { focused = true }
+        }.padding().contentShape(Rectangle()).onTapGesture { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }.onAppear { focused = true }
         .onChange(of: photo) { _, item in Task { if let d = try? await item?.loadTransferable(type: Data.self) { imageData = compressed(d) } } }
     }
     private func header(_ t: String, _ s: String) -> some View {

@@ -27,7 +27,7 @@ struct GoalNote: Codable, Hashable, Identifiable {
 @main struct AccomplivoApp: App {
     @UIApplicationDelegateAdaptor(PushDelegate.self) var pushDelegate
     var body: some Scene {
-        WindowGroup { RootView().preferredColorScheme(.dark).onOpenURL { url in _ = GIDSignIn.sharedInstance.handle(url) } }
+        WindowGroup { RootView().preferredColorScheme(.dark).scrollDismissesKeyboard(.interactively).onAppear { KeyboardDone.install() }.onOpenURL { url in _ = GIDSignIn.sharedInstance.handle(url) } }
             .modelContainer(for: [Habit.self, Goal.self, VisionItem.self, Partner.self])
     }
 }
