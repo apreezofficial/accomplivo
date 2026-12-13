@@ -14,7 +14,7 @@ import SwiftData
 }
 @main struct AccomplivoApp: App {
     var body: some Scene {
-        WindowGroup { RootView() }
+        WindowGroup { RootView().preferredColorScheme(.dark) }
             .modelContainer(for: [Habit.self, Goal.self, VisionItem.self, Partner.self])
     }
 }
@@ -26,7 +26,7 @@ struct RootView: View {
             Tab("Vision", systemImage: "photo.on.rectangle") { VisionView() }
             Tab("Together", systemImage: "person.2") { TogetherView() }
             Tab("Profile", systemImage: "person.crop.circle") { ProfileView() }
-        }.tint(Color(red: 0.20, green: 0.40, blue: 0.30))
+        }.tint(Color(red: 0.49, green: 0.29, blue: 0.98))
     }
 }
 struct Placeholder: View {
