@@ -11,6 +11,10 @@ import GoogleSignIn
 @Model final class Goal {
     var title: String
     var achieved: Bool = false
+    var category: String = "Other"
+    var why: String = ""
+    var deadline: Date?
+    var themeIndex: Int = 0
     init(title: String) { self.title = title }
 }
 @main struct AccomplivoApp: App {
