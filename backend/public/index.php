@@ -36,7 +36,14 @@ try {
  $hash=hash('sha256',$m[1]);
  $q=$db->prepare('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>UTC_TIMESTAMP()'); $q->execute([$hash]); $id=$q->fetchColumn();
  if (!$id) respond(401,['error'=>'Unauthorized']);
+ if ($path==='/devices/register' && $method==='POST') {
+  $device=$body['token']??null;
+  if (!is_string($device) || !preg_match('/^[a-f0-9]{32,256}$/D',$device)) respond(422,['error'=>'Invalid device']);
+  $db->prepare('INSERT INTO devices(token,user_id) VALUES(?,?) ON DUPLICATE KEY UPDATE user_id=VALUES(user_id)')->execute([$device,$id]);
+  respond(200,['ok'=>true]);
+ }
  if ($path==='/logout' && $method==='POST') {
+  $db->prepare('DELETE FROM devices WHERE user_id=?')->execute([$id]);
   $db->prepare('DELETE FROM sessions WHERE token_hash=?')->execute([$hash]); respond(200,['ok'=>true]);
  }
  if ($path==='/me' && $method==='GET') {
