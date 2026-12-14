@@ -4,9 +4,17 @@ import GoogleSignIn
 
 @Model final class Habit {
     var title: String
-    var completedDay: Date?
+    var completedDay: Date?          // legacy single-day field, merged into `completions`
+    var completions: [Date] = []     // one entry per completed day (start of day)
     init(title: String) { self.title = title }
-    var completedToday: Bool { completedDay.map { Calendar.current.isDateInToday($0) } ?? false }
+    var history: [Date] { completions + (completedDay.map { [$0] } ?? []) }
+    var completedToday: Bool { HabitStats.isDone(history, on: .now) }
+    var streak: Int { HabitStats.currentStreak(history) }
+    var longestStreak: Int { HabitStats.longestStreak(history) }
+    func toggleToday() {
+        completions = HabitStats.toggled(history, on: .now)
+        completedDay = nil
+    }
 }
 struct GoalNote: Codable, Hashable, Identifiable {
     var id = UUID()
