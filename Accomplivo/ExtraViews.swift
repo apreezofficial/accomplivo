@@ -5,56 +5,13 @@ import PhotosUI
 @Model final class VisionItem {
     var title: String
     @Attribute(.externalStorage) var photo: Data?
+    var createdAt: Date = Date()
     init(title: String, photo: Data?) { self.title = title; self.photo = photo }
 }
 @Model final class Partner {
     var name: String
     var commitment: String
     init(name: String, commitment: String) { self.name = name; self.commitment = commitment }
-}
-struct VisionView: View {
-    @Environment(\.modelContext) private var context
-    @Query private var items: [VisionItem]
-    @State private var title = ""
-    @State private var selection: PhotosPickerItem?
-    @State private var photo: Data?
-    @State private var adding = false
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))]) {
-                    ForEach(items) { item in
-                        VStack(alignment: .leading) {
-                            if let data = item.photo, let image = UIImage(data: data) {
-                                Image(uiImage: image).resizable().scaledToFill().frame(height: 150).clipped()
-                            } else { Image(systemName: "sparkles").font(.largeTitle).frame(height: 150).frame(maxWidth: .infinity) }
-                            Text(item.title).font(.headline).padding(8)
-                        }.background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16)).clipShape(RoundedRectangle(cornerRadius: 16))
-                        .contextMenu { Button("Delete", role: .destructive) { context.delete(item) } }
-                    }
-                }.padding()
-                if items.isEmpty { ContentUnavailableView("Picture your future", systemImage: "photo.on.rectangle", description: Text("Add images and intentions to your board.")) }
-            }.navigationTitle("Vision")
-            .toolbar { Button("Add", systemImage: "plus") { adding = true } }
-            .sheet(isPresented: $adding) {
-                NavigationStack {
-                    Form {
-                        TextField("Your vision", text: $title)
-                        PhotosPicker(selection: $selection, matching: .images) { Label("Choose photo", systemImage: "photo") }
-                        if let photo, let image = UIImage(data: photo) { Image(uiImage: image).resizable().scaledToFit().frame(height: 180) }
-                    }.navigationTitle("New vision")
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { adding = false } }
-                        ToolbarItem(placement: .confirmationAction) { Button("Save") {
-                            context.insert(VisionItem(title: title.trimmingCharacters(in: .whitespacesAndNewlines), photo: photo))
-                            adding = false
-                        }.disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
-                    }
-                    .task(id: selection) { photo = try? await selection?.loadTransferable(type: Data.self) }
-                }
-            }.onChange(of: adding) { _, open in if !open { title = ""; selection = nil; photo = nil } }
-        }
-    }
 }
 struct TogetherView: View {
     @Environment(\.modelContext) private var context
